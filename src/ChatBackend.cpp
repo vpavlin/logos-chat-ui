@@ -622,6 +622,20 @@ void ChatBackend::createGroupConversation(QString name, QString description)
     // Members are added afterwards from the members panel.
 }
 
+void ChatBackend::deleteConversation(QString conversationId)
+{
+    if (!isContextReady() || conversationId.isEmpty())
+        return;
+    const LogosResult res = modules().chat_module_persist.delete_conversation(conversationId);
+    if (!res.success) {
+        reportFailure(QStringLiteral("Failed to delete the chat"), res.getError<QString>());
+        return;
+    }
+    // conversation_deleted removes it from the list; doing it here too keeps
+    // the list right if the event is slow.
+    applyConversationDeleted({conversationId});
+}
+
 void ChatBackend::addGroupMembers(QString conversationId, QStringList peerAddresses)
 {
     if (!deliveryRunning() || !isContextReady()) {

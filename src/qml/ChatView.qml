@@ -301,6 +301,10 @@ Rectangle {
                                 protocol: store.currentProtocol
                                 closable: !conversationSide.showingPanel
                                 onCloseRequested: root.detailsShown = false
+                                onDeleteRequested: {
+                                    root.detailsShown = false;
+                                    store.deleteConversation(root.selectedConversationId);
+                                }
                             }
 
                             MembersPane {

@@ -97,6 +97,7 @@ class ChatBackend
     SLOT(void createGroupConversation(QString name, QString description))
     SLOT(void addGroupMembers(QString conversationId, QStringList peerAddresses))
     SLOT(void sendMessage(QString conversationId, QString content))
+    SLOT(void deleteConversation(QString conversationId))
     SLOT(void selectConversation(QString conversationId))
     // Publishes `name` as this account's name: myAccountNameSaved follows once
     // it is published, myAccountNameProblem once it is refused.

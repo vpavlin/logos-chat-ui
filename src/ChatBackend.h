@@ -42,6 +42,7 @@ public slots:
     void createGroupConversation(QString name, QString description) override;
     void addGroupMembers(QString conversationId, QStringList peerAddresses) override;
     void sendMessage(QString conversationId, QString content) override;
+    void deleteConversation(QString conversationId) override;
     void selectConversation(QString conversationId) override;
     void saveMyAccountName(QString name) override;
     // Reloads the current conversation's roster into memberModel. A synchronous

@@ -30,6 +30,8 @@ Rectangle {
     property bool closable: true
 
     signal closeRequested
+    // Emitted on the confirming second click of "Delete chat".
+    signal deleteRequested
 
     // The roster's size with outstanding invitations named separately: an
     // invited member does not count towards the group until they join.
@@ -50,6 +52,15 @@ Rectangle {
 
     ClipboardProxy {
         id: clipboard
+    }
+
+    // "Delete chat" asks for a second click within a few seconds.
+    property bool _confirmDelete: false
+    onConversationIdChanged: root._confirmDelete = false
+    Timer {
+        id: confirmTimer
+        interval: 4000
+        onTriggered: root._confirmDelete = false
     }
 
     ColumnLayout {
@@ -146,6 +157,36 @@ Rectangle {
             mono: true
             copyable: true
             onCopyRequested: value => clipboard.copy(value)
+        }
+
+        LogosButton {
+            objectName: "deleteConversationButton"
+            Layout.fillWidth: true
+            Layout.topMargin: Theme.spacing.medium
+            Layout.preferredHeight: 36
+            radius: Theme.spacing.radiusLarge
+            //: Removes the conversation and its messages from this device only
+            text: root._confirmDelete ? qsTr("Click again to delete") : qsTr("Delete chat")
+            onClicked: {
+                if (root._confirmDelete) {
+                    root._confirmDelete = false;
+                    confirmTimer.stop();
+                    root.deleteRequested();
+                } else {
+                    root._confirmDelete = true;
+                    confirmTimer.restart();
+                }
+            }
+        }
+
+        LogosText {
+            visible: root._confirmDelete
+            Layout.fillWidth: true
+            Layout.topMargin: Theme.spacing.tiny
+            text: qsTr("Removes it from this device only. The other members keep theirs.")
+            color: Theme.palette.textSecondary
+            font.pixelSize: Theme.typography.secondaryText
+            wrapMode: Text.WordWrap
         }
     }
 }

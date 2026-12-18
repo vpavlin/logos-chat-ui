@@ -1,7 +1,7 @@
 {
   "name": "chat_ui_persist",
   "display_name": "Chat (persistence test)",
-  "version": "0.4.2-dev.3",
+  "version": "0.4.2-dev.4",
   "type": "ui_qml",
   "interface": "universal",
   "category": "chat",

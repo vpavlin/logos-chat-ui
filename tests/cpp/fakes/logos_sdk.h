@@ -230,6 +230,10 @@ public:
         membersAdded.append(peerAddresses);
         return {true, {}, {}};
     }
+    LogosResult delete_conversation(const QString&, logos::CallError* = nullptr)
+    {
+        return {true, {}, {}};
+    }
     LogosResult send_message(const QString&, const QString&, logos::CallError* = nullptr)
     {
         return {true, {}, {}};

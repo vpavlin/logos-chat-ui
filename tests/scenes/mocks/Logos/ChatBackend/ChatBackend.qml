@@ -53,6 +53,8 @@ QtObject {
     }
     function sendMessage(conversationId: string, content: string) {
     }
+    function deleteConversation(conversationId: string) {
+    }
     function selectConversation(conversationId: string) {
         currentConversationId = conversationId;
         loadedConversationId = conversationId;

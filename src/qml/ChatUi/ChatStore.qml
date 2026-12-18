@@ -158,6 +158,10 @@ QtObject {
         if (backend && conversationId !== "")
             backend.addGroupMembers(conversationId, addresses);
     }
+    function deleteConversation(conversationId) {
+        if (backend && conversationId !== "")
+            backend.deleteConversation(conversationId);
+    }
     function saveMyAccountName(name) {
         if (backend)
             backend.saveMyAccountName(name);
