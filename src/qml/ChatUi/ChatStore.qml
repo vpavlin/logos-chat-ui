@@ -11,10 +11,10 @@ import Logos.ChatBackend 1.0
 QtObject {
     id: root
 
-    readonly property var backend: typeof logos !== "undefined" && logos ? logos.module("chat_ui") : null
-    readonly property var conversationModel: typeof logos !== "undefined" && logos ? logos.model("chat_ui", "conversationModel") : null
-    readonly property var messageModel: typeof logos !== "undefined" && logos ? logos.model("chat_ui", "messageModel") : null
-    readonly property var memberModel: typeof logos !== "undefined" && logos ? logos.model("chat_ui", "memberModel") : null
+    readonly property var backend: typeof logos !== "undefined" && logos ? logos.module("chat_ui_intents") : null
+    readonly property var conversationModel: typeof logos !== "undefined" && logos ? logos.model("chat_ui_intents", "conversationModel") : null
+    readonly property var messageModel: typeof logos !== "undefined" && logos ? logos.model("chat_ui_intents", "messageModel") : null
+    readonly property var memberModel: typeof logos !== "undefined" && logos ? logos.model("chat_ui_intents", "memberModel") : null
 
     readonly property bool online: backend ? backend.chatStatus === ChatBackend.Online : false
     // Delivery's node runs, online or offline, so the actions work.
