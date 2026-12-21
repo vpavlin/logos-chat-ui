@@ -1,8 +1,12 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import QtQuick.Layouts
 
 import Logos.Theme
 import Logos.Controls
+
+import "IntentLinks.js" as IntentLinks
 
 // One message in a thread: a bubble on the right for this account, on the left
 // for everyone else, headed by the sender's avatar and name where a run of
@@ -32,6 +36,26 @@ Item {
     // Whether the thread reports deliveries, as only GroupV3 does; ticks this
     // account's messages when it does.
     property bool tracksDelivery: false
+    // What became of the intent links clicked in this thread, by URL:
+    // {state: "sent"|"failed", error}. Kept by the thread, as rows are reused.
+    property var intentLinkStates: ({})
+
+    // Basecamp intent links in the message, each shown as a card under the text,
+    // and the text without them (empty when the message was only links).
+    readonly property var intentLinks: IntentLinks.find(root.content)
+    readonly property string shownText: root.intentLinks.length > 0 ? IntentLinks.withoutLinks(root.content, root.intentLinks) : root.content
+    // The width a card asks of the bubble, within the bubble's 70% cap.
+    readonly property int cardWidth: root.intentLinks.length > 0 ? 340 : 0
+    // The cards' share of the bubble's height, each with the column's spacing.
+    readonly property real cardsHeight: {
+        let h = 0;
+        for (let i = 0; i < cardRepeater.count; i++) {
+            const card = cardRepeater.itemAt(i);
+            if (card)
+                h += card.implicitHeight + Theme.spacing.tiny;
+        }
+        return h;
+    }
 
     // Where a run of someone else's messages begins: the one row in it that
     // carries their face and name.
@@ -47,6 +71,8 @@ Item {
 
     // Emitted on a right-click, so the thread can offer its message actions.
     signal contextMenuRequested(string text)
+    // Emitted when the person clicks "Open in Basecamp…" on a card.
+    signal intentLinkActivated(string url)
 
     implicitWidth: 200
     implicitHeight: bubble.y + bubble.height
@@ -133,8 +159,8 @@ Item {
 
         // Grow to the wider of the content and the timestamp (a short message
         // must not leave the time outside the bubble), capped at 70% of the row.
-        width: Math.min(Math.max(contentText.implicitWidth, timeText.implicitWidth + (ticks.visible ? ticks.implicitWidth + Theme.spacing.tiny : 0)) + 2 * Theme.spacing.medium, root.width * 0.7)
-        height: contentText.implicitHeight + timeText.implicitHeight + 2 * Theme.spacing.small + Theme.spacing.tiny
+        width: Math.min(Math.max(contentText.visible ? contentText.implicitWidth : 0, root.cardWidth, timeText.implicitWidth + (ticks.visible ? ticks.implicitWidth + Theme.spacing.tiny : 0)) + 2 * Theme.spacing.medium, root.width * 0.7)
+        height: (contentText.visible ? contentText.implicitHeight + Theme.spacing.tiny : 0) + root.cardsHeight + timeText.implicitHeight + 2 * Theme.spacing.small
         radius: Theme.spacing.radiusXlarge
         // The corner nearest its sender is squared off, so a bubble points at
         // the side it came from, and a run's later bubbles square off at the top
@@ -152,6 +178,7 @@ Item {
         }
 
         Column {
+            id: bubbleColumn
             anchors.fill: parent
             anchors.leftMargin: Theme.spacing.medium
             anchors.rightMargin: Theme.spacing.medium
@@ -163,11 +190,28 @@ Item {
                 id: contentText
                 objectName: "messageText"
                 width: parent.width
-                text: root.content
+                visible: root.shownText !== ""
+                text: root.shownText
                 color: root.isMe ? ChatTheme.bubbleOwnText : ChatTheme.bubblePeerText
                 selectionColor: root.isMe ? ChatTheme.bubbleOwnSelection : ChatTheme.bubblePeerSelection
                 selectedTextColor: root.isMe ? ChatTheme.bubbleOwnSelectedText : ChatTheme.bubblePeerSelectedText
                 font.pixelSize: Theme.typography.primaryText
+            }
+
+            Repeater {
+                id: cardRepeater
+                model: root.intentLinks
+
+                IntentLinkCard {
+                    required property var modelData
+
+                    width: bubbleColumn.width
+                    link: modelData
+                    onAccent: root.isMe
+                    openState: root.intentLinkStates[modelData.url] ? root.intentLinkStates[modelData.url].state : ""
+                    openError: root.intentLinkStates[modelData.url] ? root.intentLinkStates[modelData.url].error : ""
+                    onOpenRequested: url => root.intentLinkActivated(url)
+                }
             }
 
             RowLayout {

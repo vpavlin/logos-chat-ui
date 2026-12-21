@@ -112,6 +112,9 @@ Rectangle {
             if (!root.errorsOnScreen)
                 root.unseenErrorCount += 1;
         }
+        function onIntentLinkOpened(url, ok, error) {
+            threadPane.setIntentLinkState(url, ok, error);
+        }
         function onSendFailed(conversationId, content) {
             threadPane.restoreFailedSend(conversationId, content);
         }
@@ -265,6 +268,7 @@ Rectangle {
                     rejoined: root.selectedRejoined
                     repairing: root.selectedRepairing
                     onRejoinRequested: store.repairConversation(root.selectedConversationId)
+                    onIntentLinkActivated: url => store.openIntentLink(url)
                     onRejoinDismissed: store.dismissRejoined(root.selectedConversationId)
                     canGoBack: conversations.showingDetail
                     onBackRequested: conversations.detailOpen = false

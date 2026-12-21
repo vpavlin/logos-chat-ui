@@ -47,12 +47,21 @@ target_include_directories(tst_errorlog PRIVATE ../../src)
 target_link_libraries(tst_errorlog PRIVATE Qt6::Core Qt6::Test)
 add_test(NAME errorlog COMMAND tst_errorlog)
 
+add_executable(tst_intentlinkopener
+    tst_intentlinkopener.cpp
+    ../../src/IntentLinkOpener.cpp
+)
+target_include_directories(tst_intentlinkopener PRIVATE ../../src)
+target_link_libraries(tst_intentlinkopener PRIVATE Qt6::Core Qt6::Test)
+add_test(NAME intentlinkopener COMMAND tst_intentlinkopener)
+
 add_executable(tst_chatbackend
     tst_chatbackend.cpp
     ../../src/ChatBackend.cpp
     ../../src/ConversationListModel.cpp
     ../../src/ErrorLog.cpp
     ../../src/Identity.cpp
+    ../../src/IntentLinkOpener.cpp
     ../../src/MemberListModel.cpp
     ../../src/MessageListModel.cpp
     ../../src/NameBook.cpp

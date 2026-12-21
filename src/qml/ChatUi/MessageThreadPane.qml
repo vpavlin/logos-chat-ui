@@ -60,6 +60,8 @@ Rectangle {
     property bool canGoBack: false
 
     signal messageSubmitted(string text)
+    // The person asked to open a Basecamp intent link from a message.
+    signal intentLinkActivated(string url)
     // Requests the conversation's details; emitted from the header's toggle.
     signal detailsRequested
     signal backRequested
@@ -86,6 +88,18 @@ Rectangle {
             settleTimer.restart();
         else
             graceTimer.restart();
+    }
+
+    // What became of each intent link opened from this thread, by URL, so a
+    // card keeps showing it as its row is reused: {state, error}.
+    property var intentLinkStates: ({})
+    function setIntentLinkState(url, ok, error) {
+        const next = Object.assign({}, root.intentLinkStates);
+        next[url] = {
+            state: ok ? "sent" : "failed",
+            error: error
+        };
+        root.intentLinkStates = next;
     }
 
     // Put a message the backend refused back in the composer, unless the user
@@ -194,6 +208,8 @@ Rectangle {
                     width: ListView.view.width
                     groupContext: root.currentIsGroup
                     tracksDelivery: root.tracksDelivery
+                    intentLinkStates: root.intentLinkStates
+                    onIntentLinkActivated: url => root.intentLinkActivated(url)
                     onContextMenuRequested: function (text) {
                         messageMenu.copyText = text;
                         messageMenu.popup();

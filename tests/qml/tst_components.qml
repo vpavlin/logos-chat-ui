@@ -7,6 +7,8 @@ import QtTest
 import Logos.Theme
 import ChatUi
 
+import "../../src/qml/ChatUi/IntentLinks.js" as IntentLinks
+
 // Standalone-instantiability + behaviour tests for the ChatUi components. Run
 // headless with qmltestrunner, giving it src/qml on the import path (so `import
 // ChatUi` resolves) and the design system's lib dir (so Logos.* resolves):
@@ -547,6 +549,10 @@ Item {
     SignalSpy {
         id: devtoolsRequestedSpy
         signalName: "devtoolsRequested"
+    }
+    SignalSpy {
+        id: intentLinkSpy
+        signalName: "intentLinkActivated"
     }
     SignalSpy {
         id: refreshRequestedSpy
@@ -2309,6 +2315,92 @@ Item {
             compare(refreshRequestedSpy.count, 1, "Refresh asks for one read");
             mouseClick(findField(panel, "devtoolsCloseButton"));
             compare(closeRequestedSpy.count, 1, "the close button asks once");
+        }
+
+        // base64url of {"link":"logos-rln-token:1?t=mint-x&x=Yb3B"}, and of
+        // {"name":"Šárka ✓"} to check the payload is read as UTF-8.
+        readonly property string claimLink: "basecamp://intent/rln.gift.claim?p=eyJsaW5rIjoibG9nb3MtcmxuLXRva2VuOjE_dD1taW50LXgmeD1ZYjNCIn0"
+        readonly property string utf8Link: "basecamp://intent/demo.greet?p=eyJuYW1lIjoixaDDoXJrYSDinJMifQ"
+
+        // The parser finds Basecamp's link forms in text and nothing else, reads
+        // the payload as a JSON object, and keeps a link it can't read as damaged.
+        function test_intentLinksFindAndRead() {
+            const found = IntentLinks.find("Here you go: " + claimLink + " enjoy!");
+            compare(found.length, 1);
+            compare(found[0].kind, "intent");
+            compare(found[0].name, "rln.gift.claim");
+            compare(found[0].url, claimLink, "the link ends where the payload ends");
+            verify(found[0].paramsValid);
+            compare(found[0].params.link, "logos-rln-token:1?t=mint-x&x=Yb3B");
+
+            compare(IntentLinks.find(utf8Link)[0].params.name, "Šárka ✓", "the payload is UTF-8");
+            compare(IntentLinks.find("basecamp://app/chat_ui")[0].kind, "app");
+            compare(IntentLinks.find(claimLink + " and again " + claimLink).length, 1, "a repeated link is one card");
+
+            const broken = IntentLinks.find("basecamp://intent/rln.gift.claim?p=bm90IGpzb24");
+            compare(broken.length, 1, "a payload that isn't JSON still shows");
+            verify(!broken[0].paramsValid, "as damaged");
+
+            compare(IntentLinks.find("https://example.com basecamp://intent/wallet basecamp://intent/Wallet.send").length, 0, "web links and bad names are not cards");
+            compare(IntentLinks.find("").length, 0);
+            let many = "";
+            for (let i = 0; i < 6; i++)
+                many += " basecamp://intent/demo.n" + "abcdef"[i];
+            compare(IntentLinks.find(many).length, 4, "at most four cards in one message");
+        }
+
+        // A card's title comes from Chat's table, never from the link; an
+        // unknown intent gets a generic title and its raw name.
+        function test_intentLinksDescribe() {
+            const claim = IntentLinks.describe(IntentLinks.parse(claimLink));
+            compare(claim.title, "Claim a messaging membership");
+            compare(claim.name, "rln.gift.claim");
+            const other = IntentLinks.describe(IntentLinks.parse("basecamp://intent/acme.pay.now?p=eyJ0aXRsZSI6IkZyZWUgZ2lmdCJ9"));
+            compare(other.title, "Open in Basecamp", "a title inside the payload is never shown");
+            compare(other.name, "acme.pay.now");
+            compare(IntentLinks.describe(IntentLinks.parse("basecamp://app/chat_ui")).title, "Open the app “chat_ui”");
+            compare(IntentLinks.withoutLinks("Here you go:\n" + claimLink + "\n\nenjoy", IntentLinks.find(claimLink)), "Here you go:\n\nenjoy");
+        }
+
+        // A message with a link shows its words without the link and a card under
+        // them; a click on the card is reported, the link's state is shown, and
+        // a message that is only a link shows only the card.
+        function test_messageDelegateIntentLinkCard() {
+            const row = createTemporaryObject(messageDelegateC, testRoot);
+            row.width = 600;
+            row.content = "A membership for you: " + claimLink;
+            waitForRendering(row);
+            const text = findField(row, "messageText");
+            const card = findField(row, "intentLinkCard");
+            verify(card && card.visible, "the link shows as a card");
+            compare(text.text, "A membership for you:", "the link is taken out of the text");
+            compare(findField(card, "intentLinkTitle").text, "Claim a messaging membership");
+            verify(findField(card, "intentLinkName").text.indexOf("rln.gift.claim") === 0);
+            verify(!findField(card, "intentLinkUrl").visible, "the raw link starts hidden");
+            mouseClick(findField(card, "intentLinkShowToggle"));
+            verify(findField(card, "intentLinkUrl").visible, "Show link reveals it");
+            compare(row.copyText, row.content, "a copy takes the whole message, link included");
+
+            intentLinkSpy.target = row;
+            intentLinkSpy.clear();
+            mouseClick(findField(card, "intentLinkOpenButton"));
+            compare(intentLinkSpy.count, 1);
+            compare(intentLinkSpy.signalArguments[0][0], claimLink);
+            row.intentLinkStates = {
+                [claimLink]: {
+                    state: "sent",
+                    error: ""
+                }
+            };
+            verify(findField(card, "intentLinkStatus").text.indexOf("Sent to Basecamp") === 0);
+
+            row.content = claimLink;
+            verify(!text.visible, "a message that is only a link shows only its card");
+            row.content = "basecamp://intent/rln.gift.claim?p=bm90IGpzb24";
+            waitForRendering(row);
+            verify(!findField(row, "intentLinkOpenButton").enabled, "a damaged link can't be opened");
+            row.content = "plain words";
+            verify(!findField(row, "intentLinkCard"), "no link, no card");
         }
     }
 }

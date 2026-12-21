@@ -57,6 +57,7 @@ public slots:
     void refreshDebugData() override;
     void repairConversation(QString conversationId) override;
     void dismissRejoined(QString conversationId) override;
+    void openIntentLink(QString url) override;
 
 private:
     void initialiseModule();

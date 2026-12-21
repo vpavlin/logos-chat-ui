@@ -3,6 +3,7 @@
 #include "MessageListModel.h"
 #include "MemberListModel.h"
 #include "Identity.h"
+#include "IntentLinkOpener.h"
 #include "ProcessLog.h"
 
 // Generated umbrella: LogosModules (behind modules()) from
@@ -825,6 +826,14 @@ void ChatBackend::dismissRejoined(QString conversationId)
     m_rejoined.remove(conversationId);
     if (conversationId == currentConversationId())
         refreshConvoStatus();
+}
+
+void ChatBackend::openIntentLink(QString url)
+{
+    const IntentLinkOpener::Result result = IntentLinkOpener::open(url);
+    if (!result.ok)
+        qWarning().noquote() << "ChatBackend: intent link not opened:" << result.error;
+    emit intentLinkOpened(url, result.ok, result.error);
 }
 
 void ChatBackend::refreshSessionLogs()
