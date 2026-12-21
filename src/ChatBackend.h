@@ -52,6 +52,7 @@ public slots:
     // A synchronous module read, so never call it from inside a module event
     // callback without deferToEventLoop.
     void refreshDebugData() override;
+    void openIntentLink(QString url) override;
 
 private:
     void initialiseModule();

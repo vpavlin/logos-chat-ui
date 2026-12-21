@@ -104,6 +104,9 @@ Rectangle {
             if (!root.errorsOnScreen)
                 root.unseenErrorCount += 1;
         }
+        function onIntentLinkOpened(url, ok, error) {
+            threadPane.setIntentLinkState(url, ok, error);
+        }
         function onSendFailed(conversationId, content) {
             threadPane.restoreFailedSend(conversationId, content);
         }
@@ -251,6 +254,7 @@ Rectangle {
                     ready: root.selectionLoaded
                     historyOnly: root.selectedHistoryOnly
                     tracksDelivery: store.currentTracksDelivery
+                    onIntentLinkActivated: url => store.openIntentLink(url)
                     canGoBack: conversations.showingDetail
                     onBackRequested: conversations.detailOpen = false
                     onMessageSubmitted: function (text) {

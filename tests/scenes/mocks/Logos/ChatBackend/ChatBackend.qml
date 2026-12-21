@@ -44,6 +44,7 @@ QtObject {
     signal sendFailed(string conversationId, string content)
     signal error(string message)
     signal myAccountNameSaved
+    signal intentLinkOpened(string url, bool ok, string error)
 
     function createConversation(peerAddress: string) {
     }
@@ -64,5 +65,9 @@ QtObject {
     function refreshSessionLogs() {
     }
     function refreshDebugData() {
+    }
+    // Scenes and tests open nothing: a link is reported handed over.
+    function openIntentLink(url: string) {
+        intentLinkOpened(url, true, "");
     }
 }

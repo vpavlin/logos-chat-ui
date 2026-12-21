@@ -36,6 +36,8 @@ logos_module(
         src/RunLog.cpp
         src/ProcessLog.h
         src/ProcessLog.cpp
+        src/IntentLinkOpener.h
+        src/IntentLinkOpener.cpp
     INCLUDE_DIRS
         src
 )
@@ -72,6 +74,8 @@ if(CHAT_UI_QML_DEVTOOLS)
             src/qml/ChatUi/ClipboardProxy.qml
             src/qml/ChatUi/ChatMenuItem.qml
             src/qml/ChatUi/MessageComposer.qml
+            src/qml/ChatUi/IntentLinkCard.qml
+            src/qml/ChatUi/IntentLinks.js
             src/qml/ChatUi/MessageDelegate.qml
             src/qml/ChatUi/DayChip.qml
             src/qml/ChatUi/Facepile.qml

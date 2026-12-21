@@ -108,10 +108,16 @@ class ChatBackend
     SLOT(void refreshSessionLogs())
     // Reads the current conversation's debug data into debugData.
     SLOT(void refreshDebugData())
+    // Hands a basecamp:// intent link from a message to Basecamp, through the
+    // operating system, as if it were clicked in a browser; Basecamp asks the
+    // person which app should handle it. intentLinkOpened follows.
+    SLOT(void openIntentLink(QString url))
 
     // A message the module refused, so the composer can offer the text back.
     SIGNAL(sendFailed(QString conversationId, QString content))
     SIGNAL(error(QString message))
     // The name saveMyAccountName sent was published.
     SIGNAL(myAccountNameSaved())
+    // What became of openIntentLink: handed to Basecamp (ok), or why not.
+    SIGNAL(intentLinkOpened(QString url, bool ok, QString error))
 }

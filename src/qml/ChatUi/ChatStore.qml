@@ -89,6 +89,8 @@ QtObject {
     signal sendFailed(string conversationId, string content)
     // The name saveMyAccountName sent was published.
     signal myAccountNameSaved
+    // What became of an openIntentLink: handed to Basecamp, or why not.
+    signal intentLinkOpened(string url, bool ok, string error)
 
     // Actions. Discrete effects, so imperative here is appropriate.
     function selectConversation(conversationId) {
@@ -114,6 +116,12 @@ QtObject {
     function saveMyAccountName(name) {
         if (backend)
             backend.saveMyAccountName(name);
+    }
+    // Hand a basecamp:// intent link to Basecamp, which asks the person which
+    // app should handle it; Chat itself never acts on one.
+    function openIntentLink(url) {
+        if (backend)
+            backend.openIntentLink(url);
     }
     function refreshLogRuns() {
         if (backend)
@@ -141,6 +149,9 @@ QtObject {
         }
         function onMyAccountNameSaved() {
             root.myAccountNameSaved();
+        }
+        function onIntentLinkOpened(url, ok, error) {
+            root.intentLinkOpened(url, ok, error);
         }
     }
 }
